@@ -1,0 +1,200 @@
+// 过滤删除 com.getui:gtsdk:3.3.12.0
+// <meta-data android:name="GETUI_APPID" android:value="${GETUI_APPID}" />
+
+class XmlBean {
+    String filePath
+    String fileName
+    List<XmlTagBean> tags
+
+
+    XmlBean(String filePath, String fileName) {
+        this.filePath = filePath
+        this.fileName = fileName
+        this.tags = new ArrayList<>()
+    }
+
+    XmlBean(String filePath, String fileName, String tagName, String tagNameValue) {
+        this(filePath, fileName)
+        this.addXmlTag(tagName, tagNameValue)
+    }
+
+    def addXmlTag(String tagName, String tagNameValue) {
+        this.tags.add(new XmlTagBean(tagName, tagNameValue))
+    }
+
+
+    def execute(Project project) {
+        def file = new File(filePath, fileName)
+        println "removeXmlTag ===> ${file.getAbsolutePath()} ${tags}"
+
+        if (tags.isEmpty()) {
+            project.logger.log(LogLevel.WARN, "${file.getAbsolutePath()}, 不需要处理")
+            return
+        }
+
+        if (!file.exists()) {
+            project.logger.log(LogLevel.ERROR, "${file.getAbsolutePath()}, 不存在")
+            return
+        }
+        def removeFlag = false
+        def parser = new XmlParser()
+        def root = parser.parse(file)
+        def nodeList = root.depthFirst()
+        for (xmlTagBean in tags) {
+
+            Node find = findNode(nodeList, xmlTagBean)
+
+            if (find == null) {
+                println "removeXmlTag ===> ${xmlTagBean} 未找到"
+            } else {
+//                Node parent = find.parent()
+//                if (find == root) {
+//                    //应该等价 parent == null
+//                }
+                removeFlag = true
+                find.parent().remove(find)
+                println "removeXmlTag ===> ${xmlTagBean} 剔除成功"
+            }
+        }
+        if (!removeFlag) {
+            project.logger.log(LogLevel.WARN, "${file.getAbsolutePath()} ${tags} , 未命中")
+            return
+        }
+        // 将修改后的 Xml 节点输出到目录中
+        new XmlNodePrinter(new PrintWriter(file)).print(root)
+        // 后续优化？加上校验
+        println "removeXmlTag ===> 剔除并且写入成功"
+    }
+
+    def findNode(List nodeList, XmlTagBean xmlTagBean) {
+        for (item in nodeList) {
+            Node node = (Node) item
+//            println "${node.name()} --- ${node.attributes().toString()}"
+            if (node.name() == xmlTagBean.tagName) {
+                Map map = node.attributes()
+                if (map.containsValue(xmlTagBean.tagNameValue)) {
+                    return node
+                }
+            }
+        }
+        return null
+    }
+}
+
+class XmlTagBean {
+    String tagName
+    String tagNameValue
+
+    XmlTagBean(String tagName, String tagNameValue) {
+        this.tagName = tagName
+        this.tagNameValue = tagNameValue
+    }
+
+    @Override
+    String toString() {
+        return "(${tagName} - ${tagNameValue})"
+    }
+}
+
+def buildValuesXmlList(String buildType) {
+    def xmlList = new ArrayList<XmlBean>()
+    def parentPath = "${project.buildDir.getAbsolutePath()}/intermediates/exploded-aar"
+    def valueFileName = "values.xml"
+    def stringTagName = "string"
+    return xmlList
+}
+
+def buildManifestXmlList(String buildType) {
+    def xmlList = new ArrayList<XmlBean>()
+    def parentPath = "${project.buildDir.getAbsolutePath()}/intermediates/exploded-aar"
+    def manifestFileName = "AndroidManifest.xml"
+    def metaTagName = "meta-data"
+
+    XmlBean gtsdkXmlBean = new XmlBean("${parentPath}/com.getui/gysdk/${GYSDK_VERSION}/${buildType}", manifestFileName, metaTagName, "GETUI_APPID")
+    XmlBean gtsdkXmlBean2 = new XmlBean("${parentPath}/com.getui/gysdk/${GYSDK_VERSION}/${buildType}", manifestFileName, metaTagName, "GT_INSTALL_CHANNEL")
+    xmlList.add(gtsdkXmlBean)
+    xmlList.add(gtsdkXmlBean2)
+
+    return xmlList
+}
+
+def processByBuildType(String buildType) {
+    String path = "${project.buildDir.getAbsolutePath()}/intermediates/exploded-aar"
+    File file = new File(path)
+    println "${file.getAbsolutePath()} exists : ${file.exists()}"
+    if (file.exists()) {
+        String[] files = file.list()
+        if (files == null || files.length == 0) println "[]" else println files
+
+        buildValuesXmlList(buildType).each { it.execute(project) }
+        buildManifestXmlList(buildType).each { it.execute(project) }
+    }
+}
+
+project.afterEvaluate {
+//    project.tasks.matching { task->
+//        task.name == "processDebugManifest" || task.name == "processReleaseManifest"
+//    }.each {task->
+//        task.doFirst {
+//            println "${task.name} --> doFirst"
+//        }
+//    }
+    project.tasks.getByName("packageDebugResources").doFirst {
+        processByBuildType("debug")
+    }
+
+    project.tasks.getByName("packageReleaseResources").doFirst {
+        processByBuildType("release")
+    }
+}
+
+
+//project.afterEvaluate {
+//    println "=======>project.afterEvaluate"
+//    android.getLibraryVariants().all { variant ->
+//        variant.outputs.each() {
+//            String path = "${project.buildDir.getAbsolutePath()}/intermediates/exploded-aar"
+//            File file = new File(path)
+//            println "${file.getAbsolutePath()} exists : ${file.exists()}"
+////            if (file.exists()) {
+////                String[] files = file.list()
+////
+////                if (files == null || files.length == 0) println "[]" else println files
+////                println variant.buildType.name
+////
+////                buildValuesXmlList(it.name).each { it.execute(project) }
+////                buildManifestXmlList(it.name).each { it.execute(project) }
+////            }
+//        }
+//    }
+//}
+
+
+//android.getLibraryVariants().all { variant ->
+//    variant.outputs.each() {
+//        println "===> ${it}"
+//        it.processResources.doFirst { task->
+//            println "=====> processResources"
+//        }
+////        it.packageDebugResources.doFirst { task ->
+////            println "removeXmlTag ===> packageDebugResources.doFirst buildType-${it.name} $task"
+////            buildValuesXmlList(it.name).each {it.execute()}
+////        }
+////
+////        it.packageReleaseResources.doFirst { task ->
+////            println "removeXmlTag ===> packageReleaseResources.doFirst buildType-${it.name} $task"
+////            buildValuesXmlList(it.name).each {it.execute()}
+////        }
+//
+//        it.processManifest.doFirst { task ->
+//            println "removeXmlTag ===> processManifest.doFirst buildType-${it.name}"
+////            println task.name
+////            println project.buildDir.getAbsolutePath()
+////            def gtsdkManifestPath = "intermediates/exploded-aar/com.getui/gtsdk/${GTSDK_VERSION}"
+////            def manifestPath = "${project.buildDir.getAbsolutePath()}/${gtsdkManifestPath}/${it.name}"
+////            removeXmlTag(manifestPath, "AndroidManifest.xml", "meta-data", "GETUI_APPID")
+//
+//            buildManifestXmlList(it.name).each { it.execute() }
+//        }
+//    }
+//}

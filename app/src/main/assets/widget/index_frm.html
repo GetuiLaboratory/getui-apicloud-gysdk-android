@@ -1,0 +1,165 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,initial-scale=1.0,width=device-width" />
+    <title>APP</title>
+    <link rel="stylesheet" type="text/css" href="../css/api.css" />
+    <link rel="stylesheet" type="text/css" href="../css/common.css" />
+    <style>
+        #feature {
+            display: -webkit-box;
+            -webkit-box-orient: horizontal;
+        }
+
+        .featureList {
+            margin-top: 2px;
+            margin-left: 2px;
+            height: 30px;
+            border: 1px solid #D6D6D6;
+            -webkit-box-flex: 1;
+        }
+    </style>
+</head>
+
+<body>
+<div>
+    <div style="width:20px;height:100px;"></div>
+    <div id="feature">
+        <input class="featureList" type="button" value="gyuid" onclick="gyuid()" />
+        <input class="featureList" type="button" value="getCurrentCarrierCount" onclick="getCurrentCarrierCount()" />
+        <input class="featureList" type="button" value="currentNetworkInfo" onclick="currentNetworkInfo()" />
+
+        <input class="featureList" type="button" value="preGetToken" onclick="preGetToken()" />
+        <input class="featureList" type="button" value="isPreGettedTokenValidate" onclick="isPreGettedTokenValidate()" />
+        <input class="featureList" type="button" value="deletePreResultCache" onclick="deletePreResultCache()" />
+        <input class="featureList" type="button" value="login" onclick="login()" />
+        <input class="featureList" type="button" value="getPhoneVerifyToken" onclick="getPhoneVerifyToken()" />
+        <input class="featureList" type="button" value="checkPhoneNumber" onclick="checkPhoneNumber()" />
+        <input class="featureList" type="button" value="getVersion" onclick="getVersion()" />
+    </div>
+    <ul id="sys-info"></ul>
+</div>
+</body>
+<script type="text/javascript" src="../script/api.js"></script>
+<script type="text/javascript">
+
+    function printfLog(log) {
+          var str = '<li><div class="txt">' + log + '</div></li>';
+          var logContainer = document.getElementById("sys-info");
+          logContainer.innerHTML += str;
+          logContainer.scrollTop = logContainer.scrollHeight;
+      }
+
+      var gy;
+      apiready = function () {
+          var param = {
+              msg: "hello app"
+          };
+          gy = api.require('GetuiGy');
+          gy.initialize(callback);
+          var params = {
+              debug: '1',
+              preLoginTimeout: '10',
+              loginTimeout:'10'
+          };
+          gy.preSetParams(params);
+          var startparam = {
+              appId: '5xpxEg5qvI9PNGH2kQAia2'
+          };
+          gy.startSdk(startparam);
+      }
+      function callback(ret, err) {
+          alert("ret = " + JSON.stringify(ret) + "err = " + JSON.stringify(err));
+          var log;
+          switch (ret.type) {
+              case 'GTCountSDKDidReceiveGtcid':
+                  log = 'gtcid:' + ret.cid;
+                  break;
+          }
+          if (log) {
+              printfLog(log);
+          }
+      }
+
+      function gyuid() {
+          gy.gyuid(function (ret, err) {
+              alert("ret = " + JSON.stringify(ret) + "err = " + JSON.stringify(err));
+              var log = 'gyuid:' + ret.data;
+              printfLog(log);
+          });
+      }
+      function getCurrentCarrierCount() {
+          gy.getCurrentCarrierCount(function (ret, err) {
+              alert("ret = " + JSON.stringify(ret) + "err = " + JSON.stringify(err));
+              var log = 'getCurrentCarrierCount:' + ret.data;
+              printfLog(log);
+          });
+      }
+      function currentNetworkInfo() {
+          gy.currentNetworkInfo(function (ret, err) {
+              alert("ret = " + JSON.stringify(ret) + "err = " + JSON.stringify(err));
+              var log = 'currentNetworkInfo:' + ret.data;
+              printfLog(log);
+          });
+      }
+      function preGetToken() {
+          gy.preGetToken(function (ret, err) {
+              alert("ret = " + JSON.stringify(ret) + "err = " + JSON.stringify(err));
+              var log = 'preGetToken:' + JSON.stringify(ret.data);
+              printfLog(log);
+          });
+      }
+
+      function isPreGettedTokenValidate() {
+          gy.isPreGettedTokenValidate(function (ret, err) {
+              alert("ret = " + JSON.stringify(ret) + "err = " + JSON.stringify(err));
+              var log = 'isPreGettedTokenValidate:' + JSON.stringify(ret.data);
+              printfLog(log);
+          });
+      };
+
+      function deletePreResultCache() {
+          gy.deletePreResultCache(function (ret, err) {
+              alert("ret = " + JSON.stringify(ret) + "err = " + JSON.stringify(err));
+              var log = 'deletePreResultCache:' + JSON.stringify(ret.data);
+              printfLog(log);
+          });
+      };
+
+      function login() {
+          gy.login(function (ret, err) {
+              alert("ret = " + JSON.stringify(ret) + "err = " + JSON.stringify(err));
+              var log = 'login:' + JSON.stringify(ret.data);
+              printfLog(log);
+          });
+      }
+      function getPhoneVerifyToken() {
+          gy.getPhoneVerifyToken(function (ret, err) {
+              alert("ret = " + JSON.stringify(ret) + "err = " + JSON.stringify(err));
+              var log = 'getPhoneVerifyToken:' + JSON.stringify(ret.data);
+              printfLog(log);
+          });
+      }
+      function checkPhoneNumber() {
+          var param = {
+              pn:"15258060511"
+          };
+          gy.checkPhoneNumber(param, function (ret, err) {
+              alert("ret = " + JSON.stringify(ret) + "err = " + JSON.stringify(err));
+              var log = 'checkPhoneNumber:' + JSON.stringify(ret.data);
+              printfLog(log);
+          });
+      }
+      function getVersion() {
+          gy.getVersion(function (ret, err) {
+              alert("ret = " + JSON.stringify(ret) + "err = " + JSON.stringify(err));
+              var log = 'version:' + ret.version;
+              printfLog(log);
+          });
+      }
+</script>
+
+</html>

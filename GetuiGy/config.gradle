@@ -1,0 +1,6 @@
+ext {
+    GYSDK_VERSION = '3.2.0.0'
+    GTC_VERSION = '3.2.18.0'
+
+}
+

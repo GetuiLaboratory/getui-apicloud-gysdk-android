@@ -1,0 +1,89 @@
+apply plugin: 'com.android.application'
+android {
+
+    compileSdkVersion project.ANDROID_BUILD_SDK_VERSION.toInteger()
+    buildToolsVersion project.ANDROID_BUILD_TOOLS_VERSION
+
+    //useLibrary 'org.apache.http.legacy'
+
+    signingConfigs {
+        config {
+            storeFile file("yg_test.jks")//请换成开发者自己的签名配置
+            storePassword "gy123456"
+            keyAlias "getui.com"
+            keyPassword "gy123456"
+        }
+        release {
+            storeFile file("yg_test.jks")//请换成开发者自己的签名配置
+            storePassword "gy123456"
+            keyAlias "getui.com"
+            keyPassword "gy123456"
+            v1SigningEnabled true
+            v2SigningEnabled true
+        }
+    }
+
+    defaultConfig {
+        applicationId project.ANDROID_BUILD_APP_PKG
+        minSdkVersion project.ANDROID_BUILD_MIN_SDK_VERSION.toInteger()
+        targetSdkVersion project.ANDROID_BUILD_TARGET_SDK_VERSION.toInteger()
+        versionCode project.ANDROID_BUILD_VERSION_CODE.toInteger()
+        versionName project.ANDROID_BUILD_VERSION_NAME
+        multiDexEnabled true
+        manifestPlaceholders = [
+                GETUI_APPID  : "ajv0vjMICU6W2zm00mKXD5",
+                GT_INSTALL_CHANNEL  : "",
+                 ]
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.config
+            debuggable true
+            zipAlignEnabled false
+            minifyEnabled false
+            shrinkResources false
+        }
+        release {
+            signingConfig signingConfigs.release
+            debuggable false
+            zipAlignEnabled true
+            minifyEnabled true
+            shrinkResources true
+        }
+    }
+
+    lintOptions {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    aaptOptions {
+        cruncherEnabled false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ['libs']
+        }
+    }
+
+}
+
+repositories {
+    flatDir {
+        dirs 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation 'com.android.support:support-v4:26.0.0'
+    implementation 'com.android.support:multidex:1.0.1'
+    implementation project(':GetuiGy')
+}
